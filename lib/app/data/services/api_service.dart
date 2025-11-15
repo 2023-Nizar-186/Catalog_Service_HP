@@ -1,12 +1,16 @@
-// lib/services/api_service.dart
+// lib/app/data/services/api_service.dart 
+// (Asumsi Anda memindahkan file ke lib/app/data/services/)
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../models/product.dart';
+import '../models/product.dart'; // Pastikan path import ke model Product sudah benar
 
 class ApiService {
+  // Tetap gunakan static untuk variabel dasar/konstanta
   static const String _base = 'https://dummyjson.com';
 
-  static Future<List<Product>> fetchSmartphones() async {
+  // Hapus kata kunci 'static'
+  Future<List<Product>> fetchSmartphones() async { 
     final uri = Uri.parse('$_base/products/category/smartphones');
     final resp = await http.get(uri);
 

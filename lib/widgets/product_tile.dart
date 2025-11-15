@@ -1,6 +1,12 @@
+// lib/widgets/product_tile.dart
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../app/data/models/product.dart';
+
+// --- PERBAIKAN: TAMBAHKAN IMPOR CONTROLLER FAVORIT ---
+// Asumsi path controller Anda
+import '../app/modules/favorite/controllers/favorite_controller.dart'; 
 
 class ProductTile extends StatefulWidget {
   final Product product;
@@ -11,6 +17,17 @@ class ProductTile extends StatefulWidget {
 }
 
 class _ProductTileState extends State<ProductTile> {
+  // Ambil Controller Favorit di State (seharusnya sudah di-put/lazyPut di main.dart)
+  // Get.find() di widget build/initState adalah praktik umum GetX
+  late final FavoriteController favController;
+
+  @override
+  void initState() {
+    super.initState();
+    // Inisialisasi controller di initState
+    favController = Get.find<FavoriteController>(); 
+  }
+
   bool _pressed = false;
 
   void _openDetail() async {
@@ -81,7 +98,25 @@ class _ProductTileState extends State<ProductTile> {
                         children: [
                           Text('Rp ${widget.product.price}', style: Theme.of(context).textTheme.titleMedium),
                           const Spacer(),
-                          const Icon(Icons.chevron_right),
+                          
+                          // --- PERBAIKAN: TOMBOL FAVORIT REAKTIF ---
+                          // 1. Obx: Mendengarkan perubahan di FavoriteController
+                          Obx(() => IconButton(
+                            icon: Icon(
+                              // 2. Cek status favorit melalui Controller
+                              favController.isProductFavorite(widget.product.id)
+                                ? Icons.favorite // Jika sudah favorit
+                                : Icons.favorite_border, // Jika belum
+                            ),
+                            color: favController.isProductFavorite(widget.product.id) ? Colors.red : Colors.grey,
+                            onPressed: () {
+                              // 3. Panggil logic toggle saat tombol ditekan
+                              favController.toggleFavorite(widget.product);
+                            },
+                          )),
+                          // --- AKHIR TOMBOL FAVORIT ---
+                          
+                          // const Icon(Icons.chevron_right), // Icon ini dihapus/diganti
                         ],
                       )
                     ],
